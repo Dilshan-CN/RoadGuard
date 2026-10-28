@@ -1,0 +1,288 @@
+Incident ID: 000003
+Type: collision
+Score: 125.0
+Time: 2026-09-30T08:02:52.601931
+Evidence: recordings\incidents\000003\incident_frame.jpg
+----------------------------------------
+Incident ID: 000004
+Type: collision
+Score: 65.0
+Time: 2026-09-30T08:23:51.470978
+Evidence: recordings\incidents\000004\incident_frame.jpg
+----------------------------------------
+Incident ID: 000005
+Type: collision
+Score: 115.0
+Time: 2026-09-30T08:24:13.686889
+Evidence: recordings\incidents\000005\incident_frame.jpg
+----------------------------------------
+Incident ID: 000006
+Type: collision
+Score: 70.0
+Time: 2026-09-30T08:32:35.689890
+Evidence: recordings\incidents\000006\incident_frame.jpg
+----------------------------------------
+Incident ID: 000007
+Type: collision
+Score: 140.0
+Time: 2026-09-30T08:33:13.533074
+Evidence: recordings\incidents\000007\incident_frame.jpg
+----------------------------------------
+Incident ID: 000008
+Type: collision
+Score: 190.0
+Time: 2026-09-30T08:33:26.172990
+Evidence: recordings\incidents\000008\incident_frame.jpg
+----------------------------------------
+Incident ID: 000009
+Type: collision
+Score: 250.0
+Time: 2026-09-30T08:33:55.897416
+Evidence: recordings\incidents\000009\incident_frame.jpg
+----------------------------------------
+Incident ID: 000010
+Type: collision
+Score: 115.0
+Time: 2026-09-30T08:34:25.951266
+Evidence: recordings\incidents\000010\incident_frame.jpg
+----------------------------------------
+Incident ID: 000011
+Type: collision
+Score: 65.0
+Time: 2026-09-30T08:36:16.263950
+Evidence: recordings\incidents\000011\incident_frame.jpg
+----------------------------------------
+Incident ID: 000012
+Type: collision
+Score: 110.0
+Time: 2026-09-30T08:36:47.427262
+Evidence: recordings\incidents\000012\incident_frame.jpg
+----------------------------------------
+Incident ID: 000013
+Type: collision
+Score: 185.0
+Time: 2026-09-30T08:36:58.921048
+Evidence: recordings\incidents\000013\incident_frame.jpg
+----------------------------------------
+Incident ID: 000014
+Type: collision
+Score: 70.0
+Time: 2026-09-30T08:37:30.583292
+Evidence: recordings\incidents\000014\incident_frame.jpg
+----------------------------------------
+Incident ID: 000015
+Type: collision
+Score: 75.0
+Time: 2026-09-30T08:38:05.225976
+Evidence: recordings\incidents\000015\incident_frame.jpg
+----------------------------------------
+Incident ID: 000016
+Type: collision
+Score: 160.0
+Time: 2026-09-30T08:38:10.389492
+Evidence: recordings\incidents\000016\incident_frame.jpg
+----------------------------------------
+Incident ID: 000017
+Type: collision
+Score: 65.0
+Time: 2026-09-30T08:52:04.180342
+Evidence: recordings\incidents\000017\incident_frame.jpg
+----------------------------------------
+Incident ID: 000018
+Type: collision
+Score: 70.0
+Time: 2026-09-30T08:52:44.938446
+Evidence: recordings\incidents\000018\incident_frame.jpg
+----------------------------------------
+Incident ID: 000019
+Type: collision
+Score: 205.0
+Time: 2026-09-30T08:53:01.956022
+Evidence: recordings\incidents\000019\incident_frame.jpg
+----------------------------------------
+Incident ID: 000020
+Type: collision
+Score: 250.0
+Time: 2026-09-30T08:53:07.011433
+Evidence: recordings\incidents\000020\incident_frame.jpg
+----------------------------------------
+Incident ID: 000021
+Type: collision
+Score: 65.0
+Time: 2026-09-30T09:10:24.481224
+Evidence: recordings\incidents\000021\incident_frame.jpg
+----------------------------------------
+Incident ID: 000022
+Type: collision
+Score: 95.0
+Time: 2026-09-30T09:10:59.345824
+Evidence: recordings\incidents\000022\incident_frame.jpg
+----------------------------------------
+Incident ID: 000023
+Type: collision
+Score: 190.0
+Time: 2026-09-30T09:11:17.454665
+Evidence: recordings\incidents\000023\incident_frame.jpg
+----------------------------------------
+Incident ID: 000024
+Type: collision
+Score: 70.0
+Time: 2026-09-30T09:11:48.633816
+Evidence: recordings\incidents\000024\incident_frame.jpg
+----------------------------------------
+Incident ID: 000025
+Type: collision
+Score: 235.0
+Time: 2026-09-30T09:11:58.600017
+Evidence: recordings\incidents\000025\incident_frame.jpg
+----------------------------------------
+Incident ID: 000026
+Type: collision
+Score: 65.0
+Time: 2026-09-30T09:18:07.613151
+Evidence: recordings\incidents\000026\incident_frame.jpg
+----------------------------------------
+Incident ID: 000027
+Type: collision
+Score: 140.0
+Time: 2026-09-30T09:18:12.302024
+Evidence: recordings\incidents\000027\incident_frame.jpg
+----------------------------------------
+Incident ID: 000028
+Type: collision
+Score: 190.0
+Time: 2026-09-30T09:18:29.641989
+Evidence: recordings\incidents\000028\incident_frame.jpg
+----------------------------------------
+Incident ID: 000029
+Type: collision
+Score: 75.0
+Time: 2026-09-30T09:19:00.949193
+Evidence: recordings\incidents\000029\incident_frame.jpg
+----------------------------------------
+Incident ID: 000030
+Type: collision
+Score: 145.0
+Time: 2026-09-30T09:19:34.082455
+Evidence: recordings\incidents\000030\incident_frame.jpg
+----------------------------------------
+Incident ID: 000031
+Type: collision
+Score: 140.0
+Time: 2026-09-30T09:20:07.606947
+Evidence: recordings\incidents\000031\incident_frame.jpg
+----------------------------------------
+Incident ID: 000032
+Type: collision
+Score: 115.0
+Time: 2026-09-30T09:20:38.335478
+Evidence: recordings\incidents\000032\incident_frame.jpg
+----------------------------------------
+Incident ID: 000033
+Type: collision
+Score: 115.0
+Time: 2026-09-30T09:21:27.566797
+Evidence: recordings\incidents\000033\incident_frame.jpg
+----------------------------------------
+Incident ID: 000034
+Type: collision
+Score: 70.0
+Time: 2026-09-30T09:52:33.874716
+Evidence: recordings\incidents\000034\incident_frame.jpg
+----------------------------------------
+Incident ID: 000035
+Type: collision
+Score: 250.0
+Time: 2026-09-30T09:52:50.635768
+Evidence: recordings\incidents\000035\incident_frame.jpg
+----------------------------------------
+Incident ID: 000036
+Type: collision
+Score: 70.0
+Time: 2026-09-30T09:53:21.417233
+Evidence: recordings\incidents\000036\incident_frame.jpg
+----------------------------------------
+Incident ID: 000037
+Type: collision
+Score: 190.0
+Time: 2026-09-30T09:53:36.971585
+Evidence: recordings\incidents\000037\incident_frame.jpg
+----------------------------------------
+Incident ID: 000038
+Type: collision
+Score: 145.0
+Time: 2026-09-30T09:54:08.411809
+Evidence: recordings\incidents\000038\incident_frame.jpg
+----------------------------------------
+Incident ID: 000039
+Type: collision
+Score: 205.0
+Time: 2026-09-30T09:54:20.332490
+Evidence: recordings\incidents\000039\incident_frame.jpg
+----------------------------------------
+Incident ID: 000040
+Type: collision
+Score: 70.0
+Time: 2026-09-30T10:46:12.986143
+Evidence: recordings\incidents\000040\incident_frame.jpg
+----------------------------------------
+Incident ID: 000041
+Type: collision
+Score: 145.0
+Time: 2026-09-30T10:46:13.335028
+Evidence: recordings\incidents\000041\incident_frame.jpg
+----------------------------------------
+Incident ID: 000042
+Type: collision
+Score: 145.0
+Time: 2026-09-30T10:46:50.299245
+Evidence: recordings\incidents\000042\incident_frame.jpg
+----------------------------------------
+Incident ID: 000043
+Type: collision
+Score: 190.0
+Time: 2026-09-30T10:47:21.336115
+Evidence: recordings\incidents\000043\incident_frame.jpg
+----------------------------------------
+Incident ID: 000044
+Type: collision
+Score: 145.0
+Time: 2026-09-30T10:47:51.391942
+Evidence: recordings\incidents\000044\incident_frame.jpg
+----------------------------------------
+Incident ID: 000045
+Type: collision
+Score: 145.0
+Time: 2026-09-30T10:59:59.523724
+Evidence: recordings\incidents\000045\incident_frame.jpg
+----------------------------------------
+Incident ID: 000046
+Type: collision
+Score: 145.0
+Time: 2026-09-30T11:00:31.086790
+Evidence: recordings\incidents\000046\incident_frame.jpg
+----------------------------------------
+Incident ID: 000047
+Type: collision
+Score: 190.0
+Time: 2026-09-30T11:01:03.684079
+Evidence: recordings\incidents\000047\incident_frame.jpg
+----------------------------------------
+Incident ID: 000048
+Type: collision
+Score: 145.0
+Time: 2026-09-30T11:25:18.478428
+Evidence: recordings\incidents\000048\incident_frame.jpg
+----------------------------------------
+Incident ID: 000049
+Type: collision
+Score: 220.0
+Time: 2026-09-30T11:25:48.444022
+Evidence: recordings\incidents\000049\incident_frame.jpg
+----------------------------------------
+Incident ID: 000050
+Type: collision
+Score: 190.0
+Time: 2026-09-30T11:26:18.542928
+Evidence: recordings\incidents\000050\incident_frame.jpg
+----------------------------------------

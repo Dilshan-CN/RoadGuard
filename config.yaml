@@ -1,0 +1,108 @@
+# RoadGuard AI Configuration
+
+detection:
+  model: "yolov8n.pt"
+  confidence_threshold: 0.30
+  device: "cpu"
+  target_classes:
+    - "person"
+    - "bicycle"
+    - "car"
+    - "motorcycle"
+    - "airplane"
+    - "bus"
+    - "train"
+    - "truck"
+    - "boat"
+  # YOLO COCO class IDs: person=0, bicycle=1, car=2, motorcycle=3,
+  # airplane=4, bus=5, train=6, truck=7, boat=8
+  class_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+tracking:
+  max_disappeared: 10
+  max_distance: 400
+
+movement:
+  sudden_stop_threshold: 5        # px/frame at reference FPS (150 px/s)
+  fast_speed_threshold: 10        # px/frame at reference FPS (300 px/s)
+  speed_window: 5                 # frames to average speed over
+  direction_change_threshold: 90  # degrees: above this = sudden direction change
+  fps_reference: 30               # reference FPS for threshold interpretation
+                                  # speed is now stored as px/s; thresholds are
+                                  # multiplied by fps_reference internally.
+
+accident_detection:
+  overlap_iou_threshold: 0.05     # IoU above this = overlap signal (lowered to catch quick glancing blows)
+  persistence_frames: 4           # frames an anomaly must persist to count
+  crash_event_window_frames: 4    # temporal window for crash signals (match persistence)
+  min_relative_speed_for_overlap: 2.0 # min px/frame relative speed for crash signals
+  instant_crash_max_score: 75     # max contribution of instant_crash per frame
+  # Instant-crash bypass: fires on frame 1 when IoU >= overlap_iou_threshold
+  # AND at least one vehicle speed >= instant_crash_speed_threshold.
+  # No persistence requirement for this combination.
+  instant_crash_speed_threshold: 5  # px/frame
+  # Scoring weights
+  scores:
+    collision: 50
+    sudden_stop: 20
+    overlap: 20
+    person_fall: 30
+    direction_change: 15
+    high_speed_overlap: 25
+    instant_crash: 75             # score awarded by the instant-crash bypass path
+    merged_box: 40                # score awarded when a plausible merged-box is detected
+    sudden_expansion: 40          # score for sudden bounding-box area growth (below threshold alone)
+    combined_stop_overlap: 25     # bonus when sudden_stop + overlap co-occur
+    stationary_overlap: 45        # two overlapping vehicles both near-stationary (slow crash)
+    absorbed_box: 40              # one vehicle's bbox absorbs a disappeared track
+  incident_threshold: 60          # total score to trigger incident
+  stationary_speed_threshold: 10  # px/s – below this a vehicle is considered near-stationary
+  extreme_rel_speed_factor: 2.5   # relative speed >= factor * instant_crash_speed bypasses composite gate
+  # Merged-box (YOLO box-collapse) heuristic – Fix 7
+  # A merged box is suspected when two tracked vehicles disappear and a new
+  # large box appears in roughly the same location.  All thresholds below.
+  merged_box:
+    min_area_ratio: 0.4           # candidate area must be >= this x sum of disappeared areas
+    max_area_ratio: 4.0           # candidate area must be <= this x sum (sanity cap)
+    max_centroid_dist: 120        # px – how far merged centroid may be from disappeared centroid
+    min_disappeared_speed: 200    # px/s – at least one disappeared vehicle must have had this speed
+    persistence_frames: 3         # frames the merged-box signal must persist (< global default)
+  # Sudden-expansion heuristic
+  sudden_expansion:
+    area_ratio_threshold: 2.0     # bbox area must grow by this factor in one frame
+    persistence_frames: 3         # frames the expansion must persist
+    min_speed: 100                # px/s – vehicle must be moving to trigger
+
+evidence:
+  save_dir: "recordings/incidents"
+  save_frame: true
+  save_metadata: true
+  frame_buffer_size: 30           # frames before incident to save
+  pre_incident_offset: 4          # frames to go back from trigger for impact frame
+
+alerts:
+  sound_enabled: true
+  beep_frequency: 1000            # Hz
+  beep_duration: 500              # ms
+  cooldown_seconds: 30            # minimum seconds between alerts
+  cooldown_escalation_margin: 20  # score margin for re-alerting during cooldown
+
+camera:
+  source: "videoplayback (online-video-cutter.com).mp4"                       # 0 = default webcam, or path to video file
+  width: 1280
+  height: 720
+  fps: 30
+
+backend:
+  host: "127.0.0.1"
+  port: 8000
+  cors_origins:
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"
+
+logging:
+  level: "INFO"
+  file: "roadguard.log"
+
+recordings:
+  max_saved: 0  # 0 = unlimited – recordings are NEVER automatically deleted

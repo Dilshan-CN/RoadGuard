@@ -1,0 +1,277 @@
+"""
+tests/test_retention.py
+End-to-end tests for recording retention cleanup in EvidenceSaver.
+
+These tests exercise _cleanup_old_recordings() directly on real filesystem
+directories (no mocking of cv2.imwrite or shutil), using the tmp_path fixture
+so nothing ever touches the production recordings/ folder.
+
+The conftest autouse fixture already sets ROADGUARD_TEST_INCIDENTS_DIR and
+ROADGUARD_INCIDENT_COUNTER to tmp_path locations for every test.
+"""
+
+import os
+import shutil
+import numpy as np
+import pytest
+
+from ai.evidence import EvidenceSaver
+from core.models import Incident, IncidentType
+from core.config import get_config, reset_config
+
+
+# ── helpers ──────────────────────────────────────────────────────────────────
+
+def _make_saver(tmp_path, max_saved: int = 10) -> EvidenceSaver:
+    """Return an EvidenceSaver that saves into tmp_path/recordings/incidents."""
+    saver = EvidenceSaver.__new__(EvidenceSaver)
+    from pathlib import Path
+    saver._save_dir = Path(tmp_path) / "recordings" / "incidents"
+    saver._save_frame = True
+    saver._save_metadata = False       # keep tests fast – skip JSON
+    saver._pre_incident_offset = 0
+    saver._max_saved = max_saved
+    return saver
+
+
+def _make_dirs(base, numbers: list[int]) -> None:
+    """Pre-create 6-digit recording directories under base."""
+    for n in numbers:
+        (base / f"{n:06d}").mkdir(parents=True, exist_ok=True)
+
+
+def _listing(base) -> list[str]:
+    """Return sorted list of 6-digit directory names under base."""
+    return sorted(
+        p.name
+        for p in base.iterdir()
+        if p.is_dir() and p.name.isdigit() and len(p.name) == 6
+    )
+
+
+def _non_dir_names(base) -> list[str]:
+    """Return names of everything that is NOT a 6-digit directory."""
+    return [
+        p.name
+        for p in base.iterdir()
+        if not (p.is_dir() and p.name.isdigit() and len(p.name) == 6)
+    ]
+
+
+BLACK_FRAME = np.zeros((10, 10, 3), dtype=np.uint8)
+
+
+# ── Test 1: 15 dirs → only newest 10 survive ─────────────────────────────────
+
+def test_cleanup_keeps_newest_10(tmp_path):
+    """
+    Create 000001–000015.
+    After cleanup only 000006–000015 should remain.
+    """
+    saver = _make_saver(tmp_path, max_saved=10)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    _make_dirs(saver._save_dir, range(1, 16))   # 000001 – 000015
+    assert len(_listing(saver._save_dir)) == 15
+
+    saver._cleanup_old_recordings()
+
+    remaining = _listing(saver._save_dir)
+    assert remaining == [f"{n:06d}" for n in range(6, 16)], (
+        f"Expected 000006–000015, got {remaining}"
+    )
+
+
+def test_oldest_5_deleted(tmp_path):
+    """000001 through 000005 must be gone after cleanup of 15 dirs."""
+    saver = _make_saver(tmp_path, max_saved=10)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    _make_dirs(saver._save_dir, range(1, 16))
+    saver._cleanup_old_recordings()
+
+    remaining = _listing(saver._save_dir)
+    for n in range(1, 6):
+        assert f"{n:06d}" not in remaining, f"000{n:03d} should have been deleted"
+
+
+def test_newest_10_survive(tmp_path):
+    """000006 through 000015 must all survive."""
+    saver = _make_saver(tmp_path, max_saved=10)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    _make_dirs(saver._save_dir, range(1, 16))
+    saver._cleanup_old_recordings()
+
+    remaining = _listing(saver._save_dir)
+    for n in range(6, 16):
+        assert f"{n:06d}" in remaining, f"000{n:03d} should have survived"
+
+
+# ── Test 2: rolling deletion – adding 000016 evicts 000006 ───────────────────
+
+def test_rolling_deletion_one_more(tmp_path):
+    """
+    Start with 000001–000015, clean to 000006–000015.
+    Then create 000016 and re-run cleanup.
+    Expected: 000007–000016 remain; 000006 is gone.
+    """
+    saver = _make_saver(tmp_path, max_saved=10)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    _make_dirs(saver._save_dir, range(1, 16))
+    saver._cleanup_old_recordings()
+
+    # Now add 000016
+    (saver._save_dir / "000016").mkdir()
+    saver._cleanup_old_recordings()
+
+    remaining = _listing(saver._save_dir)
+    assert remaining == [f"{n:06d}" for n in range(7, 17)], (
+        f"Expected 000007–000016, got {remaining}"
+    )
+    assert "000006" not in remaining, "000006 should have been evicted"
+
+
+# ── Test 3: no future/new recording deleted ───────────────────────────────────
+
+def test_future_recordings_never_deleted(tmp_path):
+    """
+    The highest-numbered directories must never be deleted.
+    Fill exactly max_saved+1 sequential dirs and ensure the top half survives.
+    """
+    saver = _make_saver(tmp_path, max_saved=5)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    _make_dirs(saver._save_dir, range(1, 7))   # 6 dirs, limit is 5
+    saver._cleanup_old_recordings()
+
+    remaining = _listing(saver._save_dir)
+    assert remaining == ["000002", "000003", "000004", "000005", "000006"]
+    assert "000001" not in remaining
+
+
+# ── Test 4: non-directory files are untouched ─────────────────────────────────
+
+def test_non_dir_files_untouched(tmp_path):
+    """
+    Files that are NOT 6-digit directories (e.g. .counter, INCIDENT_IDS.txt)
+    must survive cleanup regardless of how many recordings exist.
+    """
+    saver = _make_saver(tmp_path, max_saved=10)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    # Plant sentinel files
+    (saver._save_dir / ".counter").write_text("99")
+    (saver._save_dir / "INCIDENT_IDS.txt").write_text("test")
+    (saver._save_dir / "some_log.txt").write_text("log")
+
+    _make_dirs(saver._save_dir, range(1, 16))
+    saver._cleanup_old_recordings()
+
+    non_dirs = _non_dir_names(saver._save_dir)
+    assert ".counter" in non_dirs, ".counter must not be deleted"
+    assert "INCIDENT_IDS.txt" in non_dirs, "INCIDENT_IDS.txt must not be deleted"
+    assert "some_log.txt" in non_dirs, "some_log.txt must not be deleted"
+
+
+# ── Test 5: cleanup is idempotent ─────────────────────────────────────────────
+
+def test_cleanup_idempotent(tmp_path):
+    """Running cleanup twice on the same set must not delete extra directories."""
+    saver = _make_saver(tmp_path, max_saved=10)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    _make_dirs(saver._save_dir, range(1, 16))
+    saver._cleanup_old_recordings()
+    first_pass = _listing(saver._save_dir)
+
+    saver._cleanup_old_recordings()
+    second_pass = _listing(saver._save_dir)
+
+    assert first_pass == second_pass
+
+
+# ── Test 6: ≤ max_saved recordings → nothing deleted ─────────────────────────
+
+def test_no_deletion_when_under_limit(tmp_path):
+    """When recording count ≤ max_saved, nothing should be deleted."""
+    saver = _make_saver(tmp_path, max_saved=10)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    _make_dirs(saver._save_dir, range(1, 11))   # exactly 10
+    saver._cleanup_old_recordings()
+
+    remaining = _listing(saver._save_dir)
+    assert len(remaining) == 10
+    assert remaining == [f"{n:06d}" for n in range(1, 11)]
+
+
+def test_no_deletion_when_one_less_than_limit(tmp_path):
+    """9 recordings with limit 10 → all 9 survive."""
+    saver = _make_saver(tmp_path, max_saved=10)
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+
+    _make_dirs(saver._save_dir, range(1, 10))   # 9 dirs
+    saver._cleanup_old_recordings()
+
+    remaining = _listing(saver._save_dir)
+    assert len(remaining) == 9
+
+
+# ── Test 7: deleted numbers are never reused ──────────────────────────────────
+
+def test_deleted_ids_never_reused(tmp_path):
+    """
+    The incident counter must be independent of disk state.
+    Even after directories 000001-000005 are deleted by cleanup,
+    the next generated ID continues from the counter, not from the
+    lowest missing directory number.
+    """
+    # Pre-seed counter at 15 (simulating 15 incidents having occurred)
+    counter_path = os.environ.get("ROADGUARD_INCIDENT_COUNTER", ".incident_counter")
+    with open(counter_path, "w") as f:
+        f.write("15")
+
+    from core.models import generate_incident_id
+    next_id = generate_incident_id()
+    assert next_id == "000016", (
+        f"Expected 000016 (counter at 15), got {next_id}"
+    )
+
+    # Even if we fake-delete 000001-000005 from disk, next call is still 000017
+    next_id2 = generate_incident_id()
+    assert next_id2 == "000017"
+
+
+# ── Test 8: full EvidenceSaver.save() end-to-end with real frame ──────────────
+
+def test_save_creates_correct_dir_and_triggers_cleanup(tmp_path):
+    """
+    Call EvidenceSaver.save() for 11 real incidents with real frames.
+    After the 11th save, only 10 dirs should remain and the oldest is gone.
+    """
+    import cv2
+    saver = _make_saver(tmp_path, max_saved=10)
+
+    # Pre-create first 10 incident dirs to simulate prior runs
+    saver._save_dir.mkdir(parents=True, exist_ok=True)
+    _make_dirs(saver._save_dir, range(1, 11))
+
+    # Set counter to 10 so next Incident gets 000011
+    counter_path = os.environ.get("ROADGUARD_INCIDENT_COUNTER", ".incident_counter")
+    with open(counter_path, "w") as f:
+        f.write("10")
+
+    from core.models import Incident, IncidentType
+    inc = Incident(incident_type=IncidentType.COLLISION, score=100.0)
+    assert inc.incident_id == "000011"
+
+    saver.save(inc, BLACK_FRAME, [])
+
+    remaining = _listing(saver._save_dir)
+    # 000001 should be gone; 000002-000011 should remain
+    assert "000001" not in remaining, "000001 should have been evicted"
+    assert len(remaining) == 10
+    assert "000011" in remaining
+    assert "000002" in remaining

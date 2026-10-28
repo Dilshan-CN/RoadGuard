@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.routes.incidents import router as incidents_router
 from backend.routes.system import router as system_router
+from backend.routes.video import router as video_router
 from core.config import get_config
 from core.logger import get_logger
 
@@ -35,6 +36,7 @@ app.add_middleware(
 
 app.include_router(system_router)
 app.include_router(incidents_router)
+app.include_router(video_router)
 
 
 @app.on_event("startup")

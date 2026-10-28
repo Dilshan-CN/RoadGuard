@@ -72,6 +72,7 @@ class TemporalPairState:
         self.state = "NORMAL"
         self.max_iou = 0.0
         self.max_rs = 0.0
+        self.latest_rs = 0.0
         self.approach_speed_a = 0.0
         self.approach_speed_b = 0.0
         self.latest_speed_a = 0.0
@@ -87,14 +88,16 @@ class TemporalCollisionEngine:
     Detects crashes by requiring both CONTACT and MOTION CHANGE.
     """
     def __init__(self, score_combined_stop_overlap: float = 25.0,
-                 extreme_rel_speed: float = 375.0):
+                 extreme_rel_speed: float = 375.0,
+                 window_size: int = 6, window: Optional[int] = None):
         self.pairs: Dict[Tuple[int, int], TemporalPairState] = {}
         self.current_frame = 0
         self.score_combined_stop_overlap = score_combined_stop_overlap
         self._extreme_rel_speed = extreme_rel_speed
         
-        self.window_size = 6
+        self.window_size = window if window is not None else window_size
         self.events: List[IncidentScore] = []
+        self.raw_overlaps: List[List[Dict]] = []
 
     def add(self, score: IncidentScore, raw_overlaps: List[Dict] = None, raw_traj_ids: set = None):
         if raw_overlaps is None:
@@ -106,6 +109,10 @@ class TemporalCollisionEngine:
         self.events.append(score)
         if len(self.events) > self.window_size:
             self.events.pop(0)
+
+        self.raw_overlaps.append(raw_overlaps)
+        if len(self.raw_overlaps) > self.window_size:
+            self.raw_overlaps.pop(0)
             
         for ro in raw_overlaps:
             pair = tuple(sorted([ro["track_a"], ro["track_b"]]))
@@ -124,6 +131,7 @@ class TemporalCollisionEngine:
             
             p.max_iou = max(p.max_iou, iou)
             p.max_rs = max(p.max_rs, rs)
+            p.latest_rs = rs
             p.latest_speed_a = speed_a
             p.latest_speed_b = speed_b
             p.fast = p.fast or fast
@@ -173,15 +181,19 @@ class TemporalCollisionEngine:
                         composite.contributing_ids.update(event.contributing_ids)
                         
         for pair, p in self.pairs.items():
+            if self.current_frame - p.last_seen >= self.window_size:
+                continue
+
             has_contact = p.max_iou > 0.0
             if not has_contact:
                 continue
                 
             has_traj_change = "traj_change" in p.motion_change_signals
             
+            speed_drop_rs = (p.max_rs >= min_rel_speed) and (p.latest_rs <= p.max_rs * 0.5)
             speed_drop_a = (p.approach_speed_a >= 15.0) and (p.latest_speed_a < p.approach_speed_a * 0.5)
             speed_drop_b = (p.approach_speed_b >= 15.0) and (p.latest_speed_b < p.approach_speed_b * 0.5)
-            speed_drop = speed_drop_a or speed_drop_b
+            speed_drop = speed_drop_rs or speed_drop_a or speed_drop_b
             
             extreme_hit = p.max_rs >= self._extreme_rel_speed
             
@@ -207,6 +219,10 @@ class TemporalCollisionEngine:
         composite.total = sum(composite.breakdown.values())
         composite.signals = list(composite.breakdown.keys())
         return composite
+
+
+# Backward compatibility alias
+CrashEventBuffer = TemporalCollisionEngine
 
 
 class AccidentDetector:

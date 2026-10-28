@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from ai.detector import Detector
 from ai.incident_engine import IncidentEngine
 from backend.database.database import get_db
+from backend.frame_stream import update_frame
 from core.config import get_config
 from core.logger import get_logger
 from core.models import Incident
@@ -148,6 +149,7 @@ def main() -> None:
     )
     parser.add_argument("--no-display", action="store_true", help="Disable OpenCV window")
     parser.add_argument("--no-backend", action="store_true", help="Skip FastAPI server")
+    parser.add_argument("--loop", action="store_true", help="Loop video file when end is reached")
     args = parser.parse_args()
 
     cfg = get_config()
@@ -211,17 +213,27 @@ def main() -> None:
 
     last_incident: "Incident | None" = None
     last_incident_time: float = 0.0
-    cam_reader = CameraReader(cap)
+    is_video_file = isinstance(source, str) and Path(source).is_file()
+    cam_reader = CameraReader(cap) if not is_video_file else None
 
     while running:
-        ret, frame = cam_reader.read()
-        if not ret and frame is None:
-            logger.info("End of stream or read error.")
-            break
+        if is_video_file:
+            ret, frame = cap.read()
+            if not ret:
+                if args.loop:
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    continue
+                logger.info("End of video stream reached.")
+                break
+        else:
+            ret, frame = cam_reader.read()
+            if not ret and frame is None:
+                logger.info("End of stream or read error.")
+                break
             
-        if frame is None:
-            time.sleep(0.01)
-            continue
+            if frame is None:
+                time.sleep(0.01)
+                continue
 
         # Detect
         detections = detector.detect(frame)
@@ -246,15 +258,19 @@ def main() -> None:
         if engine.frame_number % 30 == 0:
             logger.info("Effective pipeline FPS: %.1f", fps)
 
+        # Prepare annotated frame for stream & display
+        annotated = draw_frame(frame, tracked, last_incident, fps)
+        update_frame(annotated)
+
         # Display
         if not args.no_display:
-            annotated = draw_frame(frame, tracked, last_incident, fps)
             cv2.imshow("RoadGuard AI", annotated)
             key = cv2.waitKey(1) & 0xFF
             if key == ord("q"):
                 break
 
-    cam_reader.stop()
+    if cam_reader:
+        cam_reader.stop()
     cap.release()
     if not args.no_display:
         cv2.destroyAllWindows()

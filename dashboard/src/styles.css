@@ -107,61 +107,186 @@ header .status-pill.error { color: var(--accent2); }
   text-transform: uppercase;
 }
 
-/* ── Camera Feed Area ───────────────────────────────────────── */
-.camera-area {
-  background: #000;
+/* ── Camera Console Card ─────────────────────────────────────── */
+.camera-card {
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  aspect-ratio: 16/9;
+  overflow: visible;           /* was 'hidden' — that was clipping the video */
+  display: flex;
+  flex-direction: column;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.camera-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
 }
+
+.camera-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.camera-header-title {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.camera-tag {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.camera-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.size-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.size-btn:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+.size-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.camera-body {
+  padding: 16px;
+  background: radial-gradient(circle at center, #10151f 0%, #080a0f 100%);
+}
+
+/* Camera area: explicit pixel widths + heights locked to 16:9.
+   Using explicit height avoids the flex ancestor collapsing it. */
+.camera-area {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.8), 0 4px 16px rgba(0,0,0,0.4);
+  /* default = standard */
+  width: 100%;
+  max-width: 840px;
+  height: 473px; /* 840 × 9/16 = 472.5 */
+}
+
+/* Compact: 560 × 315 */
+.camera-area.size-compact  { max-width: 560px; height: 315px; }
+
+/* Standard: fills available width up to 840px, height scales with container */
+.camera-area.size-standard { max-width: 840px; height: 473px; }
+
+/* Full Width: fills container, taller */
+.camera-area.size-wide     { max-width: 100%;  height: 56vw; max-height: 540px; }
 
 .camera-area .camera-placeholder {
   text-align: center;
   color: var(--text-muted);
+  padding: 24px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 500px;
 }
 
 .camera-area .camera-placeholder .camera-icon {
-  font-size: 48px;
+  font-size: 40px;
   margin-bottom: 8px;
   display: block;
+  opacity: 0.7;
 }
 
 .camera-area .camera-corner {
   position: absolute;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-color: var(--accent);
   border-style: solid;
-  opacity: 0.7;
+  opacity: 0.6;
+  pointer-events: none;
 }
-.camera-corner.tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
-.camera-corner.tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
-.camera-corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
-.camera-corner.br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+.camera-corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+.camera-corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+.camera-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+.camera-corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
 
 .camera-area .live-badge {
   position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--accent2);
+  top: 10px;
+  left: 12px;
+  background: rgba(232, 64, 64, 0.85);
+  backdrop-filter: blur(4px);
   color: #fff;
   font-size: 10px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 3px;
-  letter-spacing: 0.1em;
-  animation: pulse 2s infinite;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 8px rgba(232, 64, 64, 0.4);
+}
+
+.camera-area .live-badge .blink-dot {
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  animation: pulse 1.2s infinite;
+}
+
+.camera-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 16px;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text-muted);
 }
 
 @keyframes pulse {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  50% { opacity: 0.4; }
 }
 
 /* ── Status Grid ─────────────────────────────────────────────── */

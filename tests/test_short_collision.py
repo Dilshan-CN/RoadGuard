@@ -52,7 +52,7 @@ def _mv(tid, signal=MovementSignal.NORMAL, speed=25.0):
 class TestCrashEventBufferRawOverlaps:
 
     def _buffer(self, window=6):
-        return TemporalCollisionEngine()
+        return TemporalCollisionEngine(window_size=window)
 
     def _empty_score(self):
         from core.models import IncidentScore

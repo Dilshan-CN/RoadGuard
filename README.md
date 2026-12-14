@@ -106,6 +106,12 @@ python run.py --source 0
 python run.py --source recordings/input/traffic.mp4
 ```
 
+### Loop video file
+
+```powershell
+python run.py --loop
+```
+
 ### Headless (no OpenCV window, useful for servers)
 
 ```powershell
@@ -135,6 +141,7 @@ API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 | GET | `/api/incidents` | List recent incidents |
 | GET | `/api/incidents/{id}` | Get single incident |
 | POST | `/api/incidents/{id}/acknowledge` | Acknowledge incident |
+| GET | `/api/video_feed` | Live MJPEG annotated video stream |
 
 ---
 
@@ -150,7 +157,7 @@ Open [http://localhost:5173](http://localhost:5173)
 
 The dashboard polls the API every 3 seconds and shows:
 - System status (online/offline, uptime, model, threshold)
-- Camera feed status
+- Live annotated camera feed streamed via `/api/video_feed`
 - Recent incident list in the sidebar
 - Incident detail with score breakdown
 - Simulated emergency action buttons
@@ -186,14 +193,14 @@ Key settings:
 
 | Section | Key | Default | Description |
 |---------|-----|---------|-------------|
-| `detection` | `confidence_threshold` | `0.4` | YOLO confidence cutoff |
+| `detection` | `confidence_threshold` | `0.30` | YOLO confidence cutoff |
 | `detection` | `model` | `yolov8n.pt` | YOLO model file |
 | `accident_detection` | `incident_threshold` | `60` | Score to trigger incident |
 | `accident_detection.scores` | `collision` | `50` | Score for collision signal |
 | `accident_detection.scores` | `person_fall` | `30` | Score for fall signal |
-| `accident_detection` | `persistence_frames` | `8` | Frames signal must persist |
+| `accident_detection` | `persistence_frames` | `4` | Frames signal must persist |
 | `alerts` | `cooldown_seconds` | `30` | Min seconds between alerts |
-| `camera` | `source` | `0` | Webcam index or video path |
+| `camera` | `source` | `videoplayback (online-video-cutter.com).mp4` | Webcam index (`0`) or video path |
 
 ---
 

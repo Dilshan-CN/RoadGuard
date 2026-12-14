@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from backend.routes.incidents import router as incidents_router
 from backend.routes.system import router as system_router

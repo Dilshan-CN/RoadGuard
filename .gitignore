@@ -11,9 +11,14 @@ build/
 .venv/
 venv/
 env/
+.pytest_cache/
 
 # Environment
 .env
+
+# Runtime state
+.incident_counter
+INCIDENT_IDS.txt
 
 # Models (download separately)
 models/*.pt
@@ -40,3 +45,4 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+*.bak

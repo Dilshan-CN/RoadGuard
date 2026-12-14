@@ -109,7 +109,8 @@ FastAPI (backend/main.py)
   ├── GET /api/system/status
   ├── GET /api/incidents
   ├── GET /api/incidents/{id}
-  └── POST /api/incidents/{id}/acknowledge
+  ├── POST /api/incidents/{id}/acknowledge
+  └── GET /api/video_feed
 
 React dashboard (dashboard/src/)
   └── Polls /api/* every 3s
